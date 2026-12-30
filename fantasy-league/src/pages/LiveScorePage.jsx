@@ -123,7 +123,7 @@ export default function LiveScorePage({ fixedSport }) {
           <div className="eyebrow" style={{ color: '#ff4b44' }}>
             {sport.short.toUpperCase()} Live Scoreboard
           </div>
-          <h1 className="hero-title" style={{ fontSize: '2.5rem', marginBottom: 10, color: '#ffffff' }}>
+          <h1 className="hero-title" style={{ fontSize: '2.5rem', marginBottom: 10, color: '#000000' }}>
             {sport.label} Live Telemetry
           </h1>
           <p className="hero-copy">
@@ -165,7 +165,7 @@ export default function LiveScorePage({ fixedSport }) {
           { label: 'Live Now', value: liveCount, color: '#ff2e55' },
           { label: 'Upcoming', value: upcomingCount, color: '#ff4b44' },
           { label: 'Completed', value: finalCount, color: '#f3c623' },
-          { label: 'Source Feed', value: group?.source === 'live' ? 'ESPN Stream' : 'Demo Mode', color: '#ffffff' },
+          { label: 'Source Feed', value: group?.source === 'live' ? 'ESPN Stream' : 'Demo Mode', color: '#000000' },
         ].map((stat) => (
           <div key={stat.label} className="stat-card">
             <div className="stat-label">{stat.label}</div>

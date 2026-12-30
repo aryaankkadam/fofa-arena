@@ -371,7 +371,7 @@ app.post('/api/admin/log', verifyToken, async (req, res) => {
 
 app.get('/api/live/f1/standings', async (req, res) => {
   try {
-    const r = await fetch('https://ergast.com/api/f1/current/driverStandings.json');
+    const r = await fetch('https://api.jolpi.ca/ergast/f1/current/driverStandings.json');
     const data = await r.json();
     const list = data.MRData.StandingsTable.StandingsLists[0]?.DriverStandings || [];
     res.json(list.slice(0, 10).map(s => ({
@@ -384,7 +384,7 @@ app.get('/api/live/f1/standings', async (req, res) => {
 
 app.get('/api/live/f1/lastrace', async (req, res) => {
   try {
-    const r = await fetch('https://ergast.com/api/f1/current/last/results.json');
+    const r = await fetch('https://api.jolpi.ca/ergast/f1/current/last/results.json');
     const data = await r.json();
     const race = data.MRData.RaceTable.Races[0];
     if (!race) return res.json(null);

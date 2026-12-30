@@ -66,11 +66,11 @@ function HubCard({ group, onOpen }) {
         minHeight: '140px'
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.1rem', fontWeight: 'bold', color: '#ffffff' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '1.1rem', fontWeight: 'bold', color: '#000000' }}>
         {getSportIcon(group.sport.id, 20)}
         {group.sport.label}
       </div>
-      <div style={{ fontSize: '2rem', fontWeight: 800, color: '#ffffff', margin: '8px 0' }}>{group.scores.length} Events</div>
+      <div style={{ fontSize: '2rem', fontWeight: 800, color: '#000000', margin: '8px 0' }}>{group.scores.length} Events</div>
       <div className="score-meta" style={{ textAlign: 'left' }}>
         {live} live • {upcoming} scheduled • {final} final
       </div>
@@ -141,7 +141,7 @@ export default function LiveTracking({ activeSport, setActiveSport }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '20px', marginBottom: '24px' }}>
         <div>
           <div className="eyebrow" style={{ color: '#ff4b44' }}>FOFA Sports Telemetry Desk</div>
-          <h1 className="hero-title" style={{ fontSize: '2.5rem', marginBottom: 10, color: '#ffffff' }}>
+          <h1 className="hero-title" style={{ fontSize: '2.5rem', marginBottom: 10, color: '#000000' }}>
             Arena Live Center
           </h1>
           <p className="hero-copy">
@@ -180,7 +180,7 @@ export default function LiveTracking({ activeSport, setActiveSport }) {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <Tv size={20} color="#ff4b44" style={{ minWidth: '20px' }} />
-          <span style={{ fontSize: '0.9rem', color: '#ffffff' }}>
+          <span style={{ fontSize: '0.9rem', color: '#000000' }}>
             <strong>Live Multicast:</strong> Watch F1 (fullraces.com), Cricket (eplayhd.com), and Football (colatvia.live) embedded streams directly on this platform.
           </span>
         </div>
@@ -207,7 +207,7 @@ export default function LiveTracking({ activeSport, setActiveSport }) {
           { label: 'Live now', value: totals.live, color: '#ff2e55' },
           { label: 'Upcoming', value: totals.upcoming, color: '#ff4b44' },
           { label: 'Completed', value: totals.final, color: '#f3c623' },
-          { label: 'Sports', value: visibleGroups.length, color: '#ffffff' },
+          { label: 'Sports', value: visibleGroups.length, color: '#000000' },
         ].map((stat) => (
           <div key={stat.label} className="stat-card">
             <div className="stat-label">{stat.label}</div>

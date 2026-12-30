@@ -41,8 +41,8 @@ export const SPORT_CATALOG = [
     short: 'TNS',
     shape: 'tennis',
     color: '#b7f34b',
-    endpoint: 'demo',
-    sourceLabel: 'Live simulation',
+    endpoint: 'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard',
+    sourceLabel: 'ESPN Tennis',
   },
   {
     id: 'baseball',
@@ -285,6 +285,70 @@ async function fetchJson(url) {
   return response.json();
 }
 
+async function fetchDirectEspnCricket(sport) {
+  const data = await fetchJson('https://site.api.espn.com/apis/personalized/v2/scoreboard/header?sport=cricket&region=in&tz=Asia/Calcutta');
+  const cricket = data.sports?.find((s) => s.name?.toLowerCase() === 'cricket');
+  if (!cricket?.leagues) return [];
+  const allEvents = cricket.leagues.flatMap((l) => l.events || []);
+  return allEvents.slice(0, 12).map((event, index) => {
+    const competitors = event.competitors || [];
+    const home = competitors.find((c) => c.homeAway === 'home') || competitors[0] || {};
+    const away = competitors.find((c) => c.homeAway === 'away') || competitors[1] || {};
+    const state = event.status === 'post' ? 'post' : event.status === 'in' ? 'in' : 'pre';
+    return {
+      id: `${sport.id}-${event.id || index}`,
+      sportId: sport.id,
+      sportLabel: sport.label,
+      source: 'live',
+      competition: event.eventType ? `${String(event.eventType).toUpperCase()} Cricket` : sport.label,
+      home: home.displayName || 'Team A',
+      away: away.displayName || 'Team B',
+      homeScore: home.score || '-',
+      awayScore: away.score || '-',
+      scoreText: home.score && away.score ? `${home.score} vs ${away.score}` : (home.score || away.score || null),
+      venue: event.location || '',
+      statusState: state,
+      statusText: event.summary || getStatusLabel(state),
+      date: event.date || '',
+      updatedAt: new Date().toISOString(),
+      color: sport.color,
+    };
+  });
+}
+
+async function fetchJolpicaF1Fallback(sport) {
+  try {
+    const data = await fetchJson('https://api.jolpi.ca/ergast/f1/current/last/results.json');
+    const race = data?.MRData?.RaceTable?.Races?.[0];
+    if (!race?.Results?.length) return [];
+    const p1 = race.Results[0];
+    const p2 = race.Results[1];
+    const p3 = race.Results[2];
+    return [
+      {
+        id: `f1-last-${race.round}`,
+        sportId: sport.id,
+        sportLabel: sport.label,
+        source: 'live',
+        competition: `${race.season} ${race.raceName}`,
+        home: `${p1.Driver.givenName} ${p1.Driver.familyName}`,
+        away: p2 ? `${p2.Driver.givenName} ${p2.Driver.familyName}` : 'Field',
+        homeScore: 'P1',
+        awayScore: p2 ? (p2.Time?.time || 'P2') : '-',
+        scoreText: `P1 ${p1.Driver.code || p1.Driver.familyName} • P2 ${p2?.Driver?.code || ''} • P3 ${p3?.Driver?.code || ''}`,
+        venue: race.Circuit?.circuitName || '',
+        statusState: 'post',
+        statusText: `Final • ${race.date}`,
+        date: race.date || '',
+        updatedAt: new Date().toISOString(),
+        color: sport.color,
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchSportScores(sportId) {
   const sport = getSportById(sportId);
 
@@ -306,12 +370,42 @@ export async function fetchSportScores(sportId) {
       }
     }
 
+    // Cricket = try backend proxy first, then direct ESPN Cricket API
+    if (sport.id === 'cricket') {
+      let scores = [];
+      try {
+        const data = await fetchJson(sport.endpoint);
+        if (data?.source === 'live') {
+          scores = parseCricket(data, sport);
+        }
+      } catch {
+        // Ignore backend proxy failure on static hosting
+      }
+      if (!scores.length) {
+        try {
+          scores = await fetchDirectEspnCricket(sport);
+        } catch {
+          // Fall through to demo
+        }
+      }
+      if (!scores.length) scores = makeFallbackScores(sport);
+      return {
+        sport,
+        scores,
+        source: scores.some((score) => score.source === 'live') ? 'live' : 'demo',
+        updatedAt: new Date(),
+      };
+    }
+
     const data = await fetchJson(sport.endpoint);
     let scores = [];
 
-    if (sport.id === 'cricket') scores = parseCricket(data, sport);
-    else if (sport.id === 'f1') scores = parseF1(data, sport);
-    else scores = parseEspnScoreboard(data, sport);
+    if (sport.id === 'f1') {
+      scores = parseF1(data, sport);
+      if (!scores.length) scores = await fetchJolpicaF1Fallback(sport);
+    } else {
+      scores = parseEspnScoreboard(data, sport);
+    }
 
     if (!scores.length) scores = makeFallbackScores(sport);
 
@@ -392,7 +486,7 @@ export async function fetchFootballFixtures({ daysPast = 2, daysAhead = 21 } = {
   const perLeague = await Promise.allSettled(
     FOOTBALL_LEAGUES.map(async (league) => {
       const data = await fetchJson(
-        `${ESPN_BASE}/soccer/${league.slug}/scoreboard?dates=${range}&limit=100`,
+        `${ESPN_BASE}/soccer/${league.slug}/scoreboard`,
       );
       return withLeague(parseEspnScoreboard(data, football), league);
     }),

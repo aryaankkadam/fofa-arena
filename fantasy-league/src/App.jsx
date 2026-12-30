@@ -1,33 +1,21 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { BrowserRouter as Router, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { 
-  Home, 
-  Calendar, 
-  Radio, 
-  Shield, 
-  Award, 
-  Users, 
-  Tv, 
-  Settings, 
-  Play, 
-  Pause,
-  LogOut,
-  Shuffle,
-  SkipBack,
-  SkipForward,
-  Repeat,
+import {
+  Home,
+  Calendar,
+  Radio,
+  Award,
+  Users,
+  Tv,
+  Settings,
+  Play,
   Volume2,
   VolumeX,
-  Maximize2,
-  ListMusic,
-  Zap,
   Clapperboard,
-  MonitorPlay
+  MonitorPlay,
+  LogOut
 } from 'lucide-react';
-const Background3D = React.lazy(() => import('./components/Background3D'));
 import Chatbot from './components/Chatbot';
-import WelcomeAnimation from './components/WelcomeAnimation';
-import SidebarLive from './components/SidebarLive';
 import BrandLogo from './components/BrandLogo';
 
 const Dashboard = React.lazy(() => import('./pages/Dashboard'));
@@ -53,7 +41,7 @@ function PageLoader() {
     <div className="loading-state">
       <div>
         <div className="loading-spinner" />
-        <div>Preparing live streams...</div>
+        <div>LOADING TELEMETRY SHEET...</div>
       </div>
     </div>
   );
@@ -69,27 +57,21 @@ function isActivePath(locationPath, itemPath) {
   return locationPath === itemPath || locationPath.startsWith(`${itemPath}/`);
 }
 
-
-function Sidebar({ setToken }) {
+function Masthead({ soundEnabled, setSoundEnabled, token, setToken, liveCount }) {
   const location = useLocation();
-  const userStr = localStorage.getItem('fantasy_user');
-  const user = userStr ? JSON.parse(userStr) : null;
+  const [peeled, setPeeled] = useState(false);
 
   const navItems = [
-    { path: '/', label: 'Home', icon: Home },
-    { path: '/f1-calendar', label: 'F1 Schedule', icon: Calendar },
-    { path: '/cricket-calendar', label: 'Cricket Schedule', icon: Calendar },
-    { path: '/football-calendar', label: 'Football Schedule', icon: Calendar },
-    { path: '/live', label: 'Race Control', icon: Radio, live: true },
-    { path: '/live/football', label: 'Football Live', icon: Play },
-    { path: '/stats', label: 'Player Stats & Rosters', icon: Award },
-    { path: '/leaderboard', label: 'Championship', icon: Award },
-    { path: '/watch-party', label: 'Watch Party Lobby', icon: Users },
-    { path: '/watch-live', label: 'Watch Live', icon: Tv },
-    { path: '/movies', label: 'Movies', icon: Clapperboard },
-    { path: '/live-streams', label: 'Live Streams', icon: MonitorPlay, live: true },
-    { path: '/stats', label: 'Player Stats', icon: Award },
-    { path: '/admin', label: 'Race Engineer', icon: Settings },
+    { path: '/', label: '00 INDEX' },
+    { path: '/live', label: '01 LIVE SCORES', live: true },
+    { path: '/football-calendar', label: '02 FIXTURES' },
+    { path: '/f1-calendar', label: 'F1 GRID' },
+    { path: '/cricket-calendar', label: 'CRICKET' },
+    { path: '/stats', label: '03 STATS' },
+    { path: '/leaderboard', label: 'RANKINGS' },
+    { path: '/watch-party', label: '04 WATCH PARTY' },
+    { path: '/live-streams', label: 'STREAMS', live: true },
+    { path: '/admin', label: 'ADMIN' },
   ];
 
   const handleLogout = () => {
@@ -99,59 +81,107 @@ function Sidebar({ setToken }) {
   };
 
   return (
-    <aside className="sidebar">
-      <div className="sidebar-brand" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <BrandLogo size={30} />
-        <div className="brand-title">
-          <span style={{ fontWeight: 800 }}>FOFA</span>{' '}
-          <span className="brand-gradient-text">ARENA</span>
-        </div>
-      </div>
-
-      <nav className="nav-list" aria-label="Primary">
-        {navItems.map((item) => {
-          const active = isActivePath(location.pathname, item.path);
-          const IconComponent = item.icon;
-
-          return (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`nav-link ${active ? 'is-active' : ''}`}
-            >
-              <IconComponent />
-              <span>{item.label}</span>
-              {item.live && <span className="live-dot" />}
+    <>
+      <header className="masthead">
+        <div className="masthead-inner">
+          <div className="masthead-brand">
+            <Link to="/" className="masthead-wordmark">
+              <BrandLogo size={26} />
+              <span>F0FA ARENA</span>
             </Link>
-          );
-        })}
-      </nav>
+            <div className="masthead-descriptor">
+              <div>LIVE TELEMETRY / FANTASY</div>
+              <div>WATCH PARTY / ALL SPORTS</div>
+            </div>
+          </div>
 
-      <SidebarLive />
+          <div className="masthead-actions">
+            <button
+              type="button"
+              className="scalloped-badge"
+              aria-pressed={soundEnabled}
+              title={soundEnabled ? 'Mute live ticker alerts' : 'Enable live ticker alerts'}
+              onClick={() => setSoundEnabled((prev) => !prev)}
+            >
+              <svg className="seal-bg" viewBox="0 0 40 40" aria-hidden="true">
+                <path
+                  d="M20 1 L23.5 4.2 L28 2.6 L29.8 7.1 L34.5 7.4 L34.3 12.2 L38.5 14.3 L36.4 18.7 L39.2 22.4 L35.6 25.6 L36.5 30.3 L31.8 31.6 L30.8 36.3 L26 35.6 L23.3 39.5 L19.1 37 L15 39.5 L12.3 35.6 L7.5 36.3 L6.5 31.6 L1.8 30.3 L2.7 25.6 L-0.9 22.4 L1.9 18.7 L-0.2 14.3 L4 12.2 L3.8 7.4 L8.5 7.1 L10.3 2.6 L14.8 4.2 Z"
+                  fill="#afaeff"
+                  stroke="#000000"
+                  strokeWidth="1.2"
+                />
+              </svg>
+              <span className="seal-icon">
+                {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+              </span>
+            </button>
 
-      <div className="user-strip">
-        <div className="user-avatar">{(user?.username || 'P').slice(0, 1).toUpperCase()}</div>
-        <div>
-          <div className="user-name">{user?.username || 'Viewer'}</div>
-          <div className="user-role">Premium Member</div>
+            <div
+              className="index-sticker-wrap"
+              onClick={() => setPeeled((p) => !p)}
+              title="Click to peel sticker"
+            >
+              {!peeled ? (
+                <div className="index-sticker">
+                  <span className="peel-tag">PEEL</span>
+                  <div>ARENA INDEX</div>
+                  <div>2027 . VER . 02</div>
+                </div>
+              ) : (
+                <div className="index-sticker-underlay">
+                  <div>ESPN + JOLPICA SYNC</div>
+                  <div>{liveCount} LIVE FEEDS • 30S POLL</div>
+                </div>
+              )}
+            </div>
+
+            {token && (
+              <button
+                type="button"
+                className="ghost-button"
+                style={{ padding: '7px 10px' }}
+                onClick={handleLogout}
+                title="Sign out"
+              >
+                <LogOut size={14} />
+              </button>
+            )}
+          </div>
         </div>
-        <button className="icon-button" type="button" title="Logout" onClick={handleLogout}>
-          <LogOut size={16} />
-        </button>
-      </div>
-    </aside>
+      </header>
+
+      <nav className="editorial-subnav" aria-label="Primary navigation">
+        <div className="editorial-subnav-inner">
+          <div className="editorial-nav-links">
+            {navItems.map((item) => {
+              const active = isActivePath(location.pathname, item.path);
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`editorial-nav-link ${active ? 'is-active' : ''}`}
+                >
+                  <span>{item.label}</span>
+                  {item.live && <span className="live-dot" />}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+    </>
   );
 }
 
 function FloatingNav() {
   const location = useLocation();
   const links = [
-    { path: '/', label: 'Home', icon: Home },
-    { path: '/live', label: 'Control', icon: Radio },
-    { path: '/live/football', label: 'Football', icon: Play },
-    { path: '/stats', label: 'Rosters', icon: Award },
-    { path: '/leaderboard', label: 'Championship', icon: Award },
-    { path: '/movies', label: 'Movies', icon: Clapperboard },
+    { path: '/', label: 'Index', icon: Home },
+    { path: '/live', label: 'Live', icon: Radio },
+    { path: '/football-calendar', label: 'Fixtures', icon: Calendar },
+    { path: '/stats', label: 'Stats', icon: Award },
+    { path: '/watch-party', label: 'Party', icon: Users },
+    { path: '/live-streams', label: 'Streams', icon: MonitorPlay },
   ];
 
   return (
@@ -160,12 +190,12 @@ function FloatingNav() {
         const IconComponent = link.icon;
         const active = isActivePath(location.pathname, link.path);
         return (
-          <Link 
-            key={link.path} 
-            to={link.path} 
+          <Link
+            key={link.path}
+            to={link.path}
             className={active ? 'is-active' : ''}
           >
-            <IconComponent size={20} />
+            <IconComponent size={18} />
             <span>{link.label}</span>
           </Link>
         );
@@ -174,86 +204,7 @@ function FloatingNav() {
   );
 }
 
-function SpotifyPlayer({ activeMatch, onPlayPause, isPlaying, volume, onVolumeChange }) {
-  if (!activeMatch) return null;
-
-  return (
-    <div className="spotify-media-bar">
-      {/* Left section: Track Info */}
-      <div className="media-bar-left">
-        <div className="media-bar-thumb" style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02))',
-          color: '#fff',
-          fontWeight: 'bold',
-          fontSize: '1.25rem',
-          border: '1px solid rgba(255, 255, 255, 0.08)'
-        }}>
-          {activeMatch.sport === 'f1' ? '🏎️' : activeMatch.sport === 'cricket' ? '🏏' : '⚽'}
-        </div>
-        <div className="media-bar-info">
-          <p className="media-bar-title">{activeMatch.title}</p>
-          <div className="media-bar-subtitle">
-            <span className={`status-pill ${activeMatch.status === 'LIVE' ? 'is-live' : ''}`} style={{ fontSize: '0.65rem', padding: '1px 6px', borderRadius: '3px' }}>
-              {activeMatch.status}
-            </span>
-            <span>{activeMatch.venue || 'FOFA Arena'}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Center section: Player Controls */}
-      <div className="media-bar-center">
-        <div className="media-controls">
-          <button className="media-btn" title="Shuffle"><Shuffle size={16} /></button>
-          <button className="media-btn" title="Previous"><SkipBack size={18} /></button>
-          <button className="media-btn media-btn-play" onClick={onPlayPause} title={isPlaying ? "Pause" : "Play"}>
-            {isPlaying ? <Pause size={18} fill="#000" /> : <Play size={18} fill="#000" style={{ marginLeft: '2px' }} />}
-          </button>
-          <button className="media-btn" title="Next"><SkipForward size={18} /></button>
-          <button className="media-btn" title="Repeat"><Repeat size={16} /></button>
-        </div>
-        <div className="media-progress-container">
-          <span className="media-time-lbl">0:00</span>
-          <div className="media-progress-bar">
-            <div className="media-progress-fill" style={{ width: isPlaying ? '35%' : '15%', transition: 'width 2s ease' }} />
-          </div>
-          <span className="media-time-lbl">{activeMatch.status === 'LIVE' ? 'LIVE' : '90:00'}</span>
-        </div>
-      </div>
-
-      {/* Right section: Utilities */}
-      <div className="media-bar-right">
-        <button className="media-btn" title="Queue"><ListMusic size={18} /></button>
-        <button className="media-btn" title="Stream View"><Tv size={18} /></button>
-        <div className="volume-container">
-          <button className="media-btn" onClick={() => onVolumeChange(volume === 0 ? 80 : 0)}>
-            {volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
-          </button>
-          <input 
-            type="range" 
-            min="0" 
-            max="100" 
-            value={volume} 
-            onChange={(e) => onVolumeChange(Number(e.target.value))}
-            style={{ 
-              accentColor: 'var(--spotify-green)', 
-              width: '100%', 
-              height: '4px',
-              borderRadius: '2px',
-              cursor: 'pointer'
-            }} 
-          />
-        </div>
-        <button className="media-btn" title="Fullscreen"><Maximize2 size={16} /></button>
-      </div>
-    </div>
-  );
-}
-
-function AppRoutes({ activeSport, setActiveSport, token, activeMatch, setActiveMatch }) {
+function AppRoutes({ activeSport, setActiveSport, token, setActiveMatch }) {
   return (
     <Routes>
       <Route path="/" element={<Dashboard activeSport={activeSport} setActiveSport={setActiveSport} setActiveMatch={setActiveMatch} />} />
@@ -288,10 +239,9 @@ function AppRoutes({ activeSport, setActiveSport, token, activeMatch, setActiveM
 export default function App() {
   const [activeSport, setActiveSport] = useState('all');
   const [token, setToken] = useState(localStorage.getItem('fantasy_token'));
-  const [activeMatch, setActiveMatch] = useState(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolume] = useState(80);
-  const [disable3D, setDisable3D] = useState(() => localStorage.getItem('arena_disable_3d') === 'true');
+  const [, setActiveMatch] = useState(null);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [liveCount] = useState(8);
 
   useEffect(() => {
     const handleStorage = () => setToken(localStorage.getItem('fantasy_token'));
@@ -299,30 +249,12 @@ export default function App() {
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
-  useEffect(() => {
-    fetch('/api/matches')
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.length > 0) {
-          const liveMatch = data.find(m => m.status === 'LIVE') || data[0];
-          setActiveMatch(liveMatch);
-        }
-      })
-      .catch(e => console.error("Error loading initial match:", e));
-  }, []);
-
-  // On GitHub Pages the app lives under /1122/ (BASE_URL=/1122/); locally
-  // and on the backend it lives at / (BASE_URL=./) — keep routing in sync.
   const basename = import.meta.env.BASE_URL.startsWith('/')
     ? import.meta.env.BASE_URL.replace(/\/$/, '')
     : undefined;
 
   return (
     <Router basename={basename}>
-      <Suspense fallback={null}>
-        <Background3D disabled={disable3D} activeSport={activeSport} />
-      </Suspense>
-      <WelcomeAnimation />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/auth" element={<Auth setToken={setToken} />} />
@@ -330,102 +262,25 @@ export default function App() {
           <Route
             path="/*"
             element={
-              <div className="app-container">
-                <Sidebar setToken={setToken} />
-                <main className="main-content">
-                  {/* Top Netflix-style Brand Nav Header */}
-                  <div className="brand-header" style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    marginBottom: '28px',
-                    paddingBottom: '16px'
-                  }}>
-                    <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <BrandLogo size={32} />
-                        <span className="brand-lockup">FOFA <span className="brand-gradient-text">ARENA</span></span>
-                      </div>
-                      <nav style={{ display: 'flex', gap: '20px', fontSize: '0.85rem', color: '#e5e5e5' }}>
-                        <Link to="/" style={{ fontWeight: 600 }}>Home</Link>
-                        <Link to="/watch-live" style={{ opacity: 0.8 }}>Live Streams</Link>
-                        <Link to="/live-streams" style={{ opacity: 0.8 }}>Live Streams</Link>
-                        <Link to="/stats" style={{ opacity: 0.8 }}>Player Stats</Link>
-                        <Link to="/watch-party" style={{ opacity: 0.8 }}>Watch Parties</Link>
-                        <Link to="/leaderboard" style={{ opacity: 0.8 }}>Leaderboard</Link>
-                      </nav>
-                    </div>
-                    <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                      {/* Performance Mode / 3D Toggle */}
-                      <button
-                        onClick={() => {
-                          const newValue = !disable3D;
-                          setDisable3D(newValue);
-                          localStorage.setItem('arena_disable_3d', String(newValue));
-                        }}
-                        style={{
-                          background: 'rgba(255,255,255,0.06)',
-                          border: '1px solid rgba(255,255,255,0.1)',
-                          padding: '6px 12px',
-                          borderRadius: '16px',
-                          color: disable3D ? '#a1a1aa' : '#38bdf8',
-                          fontSize: '0.75rem',
-                          fontWeight: 'bold',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                          transition: 'all 0.3s ease',
-                          outline: 'none',
-                          boxShadow: disable3D ? 'none' : '0 0 10px rgba(56,189,248,0.2)'
-                        }}
-                        title={disable3D ? "Enable 3D background (may lag on slower systems)" : "Disable 3D background (improves performance)"}
-                      >
-                        <span style={{
-                          width: '8px',
-                          height: '8px',
-                          borderRadius: '50%',
-                          background: disable3D ? '#71717a' : '#38bdf8',
-                          boxShadow: disable3D ? 'none' : '0 0 6px #38bdf8',
-                          display: 'inline-block'
-                        }} />
-                        {disable3D ? "3D OFF" : "3D ON"}
-                      </button>
-                      <input 
-                        type="text" 
-                        placeholder="Search sports, players..." 
-                        style={{
-                          background: 'rgba(0,0,0,0.6)',
-                          border: '1px solid rgba(255,255,255,0.15)',
-                          padding: '8px 16px',
-                          borderRadius: '20px',
-                          color: '#fff',
-                          fontSize: '0.8rem',
-                          outline: 'none',
-                          width: '200px',
-                          transition: 'all 0.3s ease'
-                        }}
-                        onFocus={(e) => { e.target.style.borderColor = 'var(--spotify-green)'; e.target.style.width = '240px'; }}
-                        onBlur={(e) => { e.target.style.borderColor = 'rgba(255,255,255,0.15)'; e.target.style.width = '200px'; }}
-                      />
-                    </div>
-                  </div>
-                  <AppRoutes 
-                    activeSport={activeSport} 
-                    setActiveSport={setActiveSport} 
-                    token={token} 
-                    activeMatch={activeMatch} 
-                    setActiveMatch={setActiveMatch} 
-                  />
-                </main>
-                <FloatingNav />
-                <SpotifyPlayer 
-                  activeMatch={activeMatch} 
-                  isPlaying={isPlaying} 
-                  onPlayPause={() => setIsPlaying(!isPlaying)} 
-                  volume={volume} 
-                  onVolumeChange={setVolume} 
+              <div className="editorial-shell">
+                <Masthead
+                  soundEnabled={soundEnabled}
+                  setSoundEnabled={setSoundEnabled}
+                  token={token}
+                  setToken={setToken}
+                  liveCount={liveCount}
                 />
+                <AppRoutes
+                  activeSport={activeSport}
+                  setActiveSport={setActiveSport}
+                  token={token}
+                  setActiveMatch={setActiveMatch}
+                />
+                <Link to="/live" className="edge-ribbon" aria-label="Live Scoreboard">
+                  <span className="edge-ribbon-mark">W.</span>
+                  <span className="edge-ribbon-label">LIVE SCORES</span>
+                </Link>
+                <FloatingNav />
                 <Chatbot />
               </div>
             }
