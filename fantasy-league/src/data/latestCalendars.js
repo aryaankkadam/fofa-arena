@@ -1,10 +1,10 @@
-// Latest calendars — updated 21 Oct 2026.
+// Latest calendars — updated 30 Dec 2026.
 // Sources are official/league calendars (Formula1.com, Premier League,
 // UEFA, BCCI/ESPNcricinfo). This file is the FALLBACK snapshot: the app
 // first tries live ESPN feeds (see liveSports.js, auto-refreshing) and
 // merges these upcoming fixtures so there are always next matches to show.
 
-export const CALENDAR_UPDATED = '21 Oct 2026';
+export const CALENDAR_UPDATED = '30 Dec 2026';
 
 /* ---------------- Formula 1 ---------------- */
 // 2026 season run-in (Rounds 18–23) + full announced 2027 calendar (24 rounds).

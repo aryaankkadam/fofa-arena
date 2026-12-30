@@ -8,7 +8,7 @@ export default defineConfig({
   // Repo name comes from CI (GITHUB_REPOSITORY=owner/repo) so the same code
   // deploys correctly to any repo (1122, fofa-arena, ...).
   base: process.env.GITHUB_PAGES === 'true'
-    ? `/${(process.env.GITHUB_REPOSITORY || 'JackReacher007316/1122').split('/')[1]}/`
+    ? `/${(process.env.GITHUB_REPOSITORY || 'aryaankkadam/fofa-arena').split('/')[1]}/`
     : './',
   plugins: [react()],
   server: {
